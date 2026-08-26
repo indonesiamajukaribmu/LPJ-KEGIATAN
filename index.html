@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LPJ Kegiatan - Multi Surat</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script>
+tailwind.config={theme:{extend:{colors:{bg:'#050505',surface:'#121212',card:'#0A0A0A',primary:'#F7F8F8',secondary:'#8A8F98',accent:'#5E6AD2',green:'#4DAF73',yellow:'#E2B340',red:'#D45454',border:'#222222',hoverBg:'#1A1A1A'}}}}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',sans-serif;background:#050505;color:#F7F8F8;min-height:100vh}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:#0A0A0A}::-webkit-scrollbar-thumb{background:#333;border-radius:3px}
+@keyframes fadeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+@keyframes paperIn{from{opacity:0;transform:scale(.96) translateY(30px)}to{opacity:1;transform:scale(1) translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes shakeX{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+@keyframes pulseGlow{0%,100%{box-shadow:0 0 0 0 rgba(94,106,210,0)}50%{box-shadow:0 0 20px 4px rgba(94,106,210,.2)}}
+.paper-enter{animation:paperIn .5s cubic-bezier(.22,1,.36,1) forwards}
+.inp{background:#0A0A0A;border:1px solid #222;color:#F7F8F8;padding:10px 14px;border-radius:8px;width:100%;font-family:'Inter',sans-serif;font-size:14px;transition:border-color .3s,box-shadow .3s;outline:none}
+.inp:focus{border-color:#5E6AD2;box-shadow:0 0 0 3px rgba(94,106,210,.15)}
+.inp::placeholder{color:#555}
+select.inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8F98' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+
+/* TIME PICKER CUSTOM 01:00 - 24:59 */
+.time-picker{display:flex;align-items:center;gap:4px}
+.time-picker select{background:#0A0A0A;border:1px solid #222;color:#F7F8F8;padding:10px 8px;border-radius:8px;font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:border-color .3s;cursor:pointer;text-align:center}
+.time-picker select:focus{border-color:#5E6AD2;box-shadow:0 0 0 3px rgba(94,106,210,.15)}
+.time-picker .tp-jam{width:68px}
+.time-picker .tp-menit{width:68px}
+.time-picker .tp-sep{color:#8A8F98;font-weight:700;font-size:18px;user-select:none}
+.time-picker option{background:#121212;color:#F7F8F8}
+
+.btn{padding:10px 20px;border-radius:8px;font-weight:600;font-size:14px;cursor:pointer;transition:all .3s;border:none;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:8px}
+.btn-accent{background:#5E6AD2;color:#fff}.btn-accent:hover{background:#4E5AC2;transform:translateY(-2px)}
+.btn-green{background:#4DAF73;color:#fff}.btn-green:hover{background:#3D9F63}
+.btn-red{background:#D45454;color:#fff}.btn-red:hover{background:#C44444}
+.btn-outline{background:transparent;border:1px solid #333;color:#F7F8F8}.btn-outline:hover{border-color:#5E6AD2;color:#5E6AD2}
+.btn-sm{padding:7px 16px;font-size:13px}.btn-xs{padding:4px 10px;font-size:11px;border-radius:6px}
+.btn-ghost{background:transparent;color:#8A8F98;border:none;padding:6px;cursor:pointer;transition:color .2s;font-size:13px}
+.btn-ghost:hover{color:#F7F8F8}
+
+.paper-stack{display:flex;flex-direction:column;align-items:center}
+.paper-tab-bar{display:flex;gap:2px;flex-wrap:wrap;align-items:center;padding:8px 12px;background:#0A0A0A;border:1px solid #222;border-bottom:none;border-radius:14px 14px 0 0;width:100%;max-width:1120px}
+.paper-tab{padding:7px 14px;border-radius:8px 8px 0 0;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid transparent;border-bottom:none;background:transparent;color:#8A8F98;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:7px;max-width:200px;position:relative}
+.paper-tab:hover{color:#F7F8F8;background:#151515}
+.paper-tab.active{background:#0A0A0A;color:#F7F8F8;border-color:#2a2a2a}
+.paper-tab.active::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:2px;background:#5E6AD2}
+.paper-tab .tn{font-size:9px;background:#1a1a1a;padding:1px 7px;border-radius:10px;color:#8A8F98;font-weight:700}
+.paper-tab.active .tn{background:#5E6AD2;color:#fff}
+.paper-tab .tc{font-size:9px;opacity:0;transition:opacity .15s;color:#D45454;margin-left:auto;flex-shrink:0;width:18px;height:18px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(212,84,84,.1)}
+.paper-tab:hover .tc{opacity:1}
+.paper-tab .tc:hover{background:rgba(212,84,84,.3)}
+
+.paper-sheet{background:#0A0A0A;border:1px solid #222;border-radius:0 0 14px 14px;width:100%;max-width:1120px;padding:32px;position:relative;overflow:hidden}
+.paper-sheet::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,#5E6AD2,#4DAF73,#E2B340)}
+.paper-header{border-bottom:2px solid #222;padding-bottom:18px;margin-bottom:24px}
+
+.section-block{margin-bottom:28px}
+.st{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:9px}
+.st i{color:#5E6AD2;font-size:14px}
+.st .sn{font-size:10px;background:rgba(94,106,210,.12);color:#5E6AD2;padding:2px 9px;border-radius:20px;font-weight:600}
+
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{background:#0c0c0c;color:#8A8F98;font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid #222;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+td{padding:7px 10px;border-bottom:1px solid #171717;vertical-align:middle}
+tr:hover td{background:#0c0c0c}
+
+.tab-btn{padding:6px 13px;border-radius:7px;font-size:11px;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid transparent;background:transparent;color:#8A8F98;font-family:'Inter',sans-serif}
+.tab-btn:hover{color:#F7F8F8;background:#1A1A1A}
+.tab-btn.active{background:#5E6AD2;color:#fff}
+
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(77,175,115,.15);color:#4DAF73}
+.badge-red{background:rgba(212,84,84,.15);color:#D45454}
+
+.toast{position:fixed;bottom:24px;right:24px;padding:14px 24px;border-radius:10px;font-size:14px;font-weight:500;z-index:9999;transform:translateY(100px);opacity:0;transition:all .4s ease;max-width:400px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast-success{background:#4DAF73;color:#fff}.toast-error{background:#D45454;color:#fff}.toast-info{background:#5E6AD2;color:#fff}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.modal-overlay.show{display:flex}
+.modal-box{background:#121212;border:1px solid #222;border-radius:16px;padding:28px;max-width:480px;width:92%;animation:fadeIn .3s ease}
+
+.foto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.foto-item{position:relative;border-radius:8px;overflow:hidden;aspect-ratio:4/3;background:#111;border:1px solid #222}
+.foto-item img{width:100%;height:100%;object-fit:cover}
+.foto-item .db{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:rgba(212,84,84,.9);color:#fff;border:none;cursor:pointer;font-size:10px;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+.foto-item:hover .db{opacity:1}
+.video-item{background:#000;border:1px solid #222;border-radius:8px;overflow:hidden;aspect-ratio:16/9}
+.video-item video{width:100%;height:100%;object-fit:contain}
+
+.sc{background:linear-gradient(135deg,#0A0A0A,#121212);border:1px solid #222;border-radius:10px;padding:14px;text-align:center}
+.sc .n{font-size:20px;font-weight:800;background:linear-gradient(135deg,#5E6AD2,#4DAF73);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sc .l{font-size:10px;color:#8A8F98;margin-top:2px}
+
+.saran-item{background:#111;border:1px solid #222;border-radius:10px;padding:14px;margin-bottom:8px}
+.saran-item .time{font-size:11px;color:#555}
+.saran-item .msg{font-size:13px;margin-top:5px;line-height:1.5}
+
+.fab-wrap{position:fixed;bottom:28px;right:28px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fab-main{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#5E6AD2,#4E5AC2);color:#fff;border:none;font-size:22px;cursor:pointer;box-shadow:0 8px 30px rgba(94,106,210,.4);transition:all .3s;display:flex;align-items:center;justify-content:center}
+.fab-main:hover{transform:scale(1.1);box-shadow:0 12px 40px rgba(94,106,210,.5);animation:pulseGlow 2s infinite}
+.fab-label{background:#1A1A1A;border:1px solid #333;color:#F7F8F8;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:8px}
+.fab-label:hover{border-color:#5E6AD2;background:#222}
+
+.export-menu{position:relative;display:inline-block}
+.export-dd{position:absolute;top:100%;right:0;margin-top:8px;background:#121212;border:1px solid #222;border-radius:12px;padding:6px;min-width:220px;z-index:100;display:none;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.export-dd.show{display:block}
+.export-dd button{width:100%;text-align:left;padding:9px 12px;border-radius:8px;border:none;background:transparent;color:#F7F8F8;font-size:12px;cursor:pointer;display:flex;align-items:center;gap:9px;font-family:'Inter',sans-serif;transition:background .15s}
+.export-dd button:hover{background:#1A1A1A}
+.export-dd button i{width:16px;text-align:center;color:#5E6AD2;font-size:13px}
+.export-dd .sep{height:1px;background:#222;margin:4px 0}
+
+.reload-spin{animation:spin 1s linear infinite}
+
+@media(max-width:768px){
+  .paper-sheet{padding:18px}.st{font-size:14px}th,td{padding:5px 7px;font-size:11px}
+  .foto-grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}
+  .paper-tab{padding:5px 10px;font-size:11px;max-width:150px}
+  .fab-wrap{bottom:16px;right:16px}
+  .time-picker select{padding:8px 4px;font-size:12px}
+  .time-picker .tp-jam{width:56px}.time-picker .tp-menit{width:56px}
+}
+@media print{
+  body{background:#fff;color:#000}.no-print{display:none!important}
+  .paper-sheet{border:1px solid #ddd;box-shadow:none;break-inside:avoid;page-break-after:always}
+  th{background:#f3f3f3;color:#333}td{border-color:#ddd}tr:hover td{background:transparent}
+}
+</style>
+</head>
+<body>
+
+<nav class="sticky top-0 z-50 bg-bg/80 backdrop-blur-xl border-b border-border no-print">
+<div class="max-w-7xl mx-auto px-4 flex items-center justify-between h-14">
+<div class="flex items-center gap-3">
+<i class="fa-solid fa-file-lines text-accent"></i>
+<span class="font-bold text-sm">LPJ Multi-Surat</span>
+<span class="badge badge-green" id="paperCount">0 Surat</span>
+</div>
+<div class="flex items-center gap-2">
+<div class="export-menu">
+<button class="btn btn-accent btn-xs" onclick="toggleExport()"><i class="fa-solid fa-download"></i><span class="hidden sm:inline">Export</span></button>
+<div class="export-dd" id="exportDD">
+<button onclick="exportCurrentPDF()"><i class="fa-solid fa-file-pdf"></i>PDF — Surat Aktif</button>
+<button onclick="exportAllPDF()"><i class="fa-solid fa-file-pdf"></i>PDF — Semua Surat</button>
+<div class="sep"></div>
+<button onclick="exportCurrentDOC()"><i class="fa-solid fa-file-word"></i>DOC — Surat Aktif</button>
+<button onclick="exportCurrentXLSX()"><i class="fa-solid fa-file-excel"></i>Excel — Surat Aktif</button>
+</div>
+</div>
+<button class="btn-ghost" onclick="autoSave()" title="Simpan"><i class="fa-solid fa-rotate" id="saveIcon"></i></button>
+<button class="btn-ghost" onclick="openSaranModal()" title="QR Saran"><i class="fa-solid fa-qrcode"></i></button>
+</div>
+</div>
+</nav>
+
+<div class="max-w-7xl mx-auto px-4 py-6" id="mainArea">
+<div class="paper-stack" id="paperStack">
+<div class="paper-tab-bar" id="tabBar">
+<div class="text-secondary text-xs text-center py-2 w-full" id="emptyTabMsg">Belum ada surat. Klik <b>+ Tambahkan Kegiatan Baru</b> untuk memulai.</div>
+</div>
+<div id="sheetArea">
+<div class="text-center py-20 no-print">
+<div class="text-5xl mb-5 opacity-15">📄</div>
+<h2 class="text-xl font-bold text-secondary mb-2">Belum Ada Surat Keluar</h2>
+<p class="text-secondary text-sm max-w-md mx-auto mb-6">Klik <b class="text-accent">+ Tambahkan Kegiatan Baru</b> untuk membuat lembaran pertama.</p>
+</div>
+</div>
+</div>
+</div>
+
+<div class="fab-wrap no-print">
+<div class="fab-label" onclick="addPaper()"><i class="fa-solid fa-plus text-accent"></i>Tambahkan Kegiatan Baru</div>
+<button class="fab-main" onclick="addPaper()"><i class="fa-solid fa-plus"></i></button>
+</div>
+
+<!-- MODAL NOTA -->
+<div class="modal-overlay" id="notaModal">
+<div class="modal-box">
+<h3 class="text-lg font-bold mb-4">Tambah Nota Kegiatan</h3>
+<div class="space-y-4">
+<div><label class="text-xs text-secondary font-semibold uppercase tracking-wider mb-1 block">Uraian Nota</label>
+<input type="text" class="inp" id="notaUraian" placeholder="Contoh: Pembelian consumsi"></div>
+<div><label class="text-xs text-secondary font-semibold uppercase tracking-wider mb-1 block">Jumlah (Rp)</label>
+<input type="number" class="inp" id="notaJumlah" placeholder="0" oninput="this.value=this.value.replace(/\D/g,'')"></div>
+<div><label class="text-xs text-secondary font-semibold uppercase tracking-wider mb-1 block">Foto Nota</label>
+<input type="file" accept="image/*" class="inp" id="notaFile" onchange="previewNota(this)"></div>
+<div id="notaPrev" style="display:none"><img id="notaPrevImg" class="max-h-36 rounded-lg border border-border"></div>
+</div>
+<div class="flex justify-end gap-3 mt-6">
+<button class="btn btn-outline btn-sm" onclick="closeNotaModal()">Batal</button>
+<button class="btn btn-accent btn-sm" onclick="saveNota()">Simpan</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL HAPUS -->
+<div class="modal-overlay" id="deleteModal">
+<div class="modal-box" style="border-color:#D45454">
+<div class="flex items-center gap-3 mb-4">
+<div class="w-10 h-10 rounded-full bg-red/20 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-triangle-exclamation text-red"></i></div>
+<div><h3 class="text-lg font-bold">Hapus Surat Kegiatan?</h3><p class="text-xs text-red">Tidak dapat dibatalkan</p></div>
+</div>
+<p class="text-sm text-secondary mb-1">Anda akan menghapus:</p>
+<div class="bg-bg border border-border rounded-lg p-3 mb-4">
+<div class="font-bold text-sm" id="delName">-</div>
+<div class="text-xs text-secondary mt-1" id="delInfo">-</div>
+</div>
+<p class="text-xs text-red mb-5"><i class="fa-solid fa-circle-exclamation mr-1"></i>Semua data akan hilang (anggaran, peserta, lomba, foto, nota, dll).</p>
+<div class="flex justify-end gap-3">
+<button class="btn btn-outline btn-sm" onclick="closeDeleteModal()">Batal</button>
+<button class="btn btn-red btn-sm" onclick="confirmDelete()"><i class="fa-solid fa-trash"></i>Hapus Surat</button>
+</div>
+</div>
+</div>
+
+<!-- MODAL SARAN QR -->
+<div class="modal-overlay" id="saranModal">
+<div class="modal-box">
+<h3 class="text-lg font-bold mb-3"><i class="fa-solid fa-qrcode text-accent mr-2"></i>Link & QR Kotak Saran</h3>
+<p class="text-secondary text-xs mb-4">Saran <b>tidak</b> masuk laporan — dibacakan saat rapat.</p>
+<div class="flex gap-2 mb-4">
+<input type="text" class="inp flex-1 font-mono text-xs" id="saranLinkInp" readonly>
+<button class="btn btn-accent btn-xs" onclick="copySaranLink()"><i class="fa-solid fa-copy"></i></button>
+</div>
+<div class="flex items-start gap-4">
+<div id="qrBox"></div>
+<div class="text-xs text-secondary mt-2 leading-relaxed">Scan QR untuk memberikan saran dari HP.</div>
+</div>
+<div class="flex justify-end mt-5"><button class="btn btn-outline btn-sm" onclick="document.getElementById('saranModal').classList.remove('show')">Tutup</button></div>
+</div>
+</div>
+
+<!-- SARAN SECTION -->
+<section id="saranSection" class="max-w-7xl mx-auto px-4 pb-12 no-print">
+<div style="border:1px dashed #5E6AD2;border-radius:14px;padding:24px;background:#0A0A0A">
+<div class="flex items-center justify-between mb-3">
+<div class="st mb-0"><i class="fa-solid fa-comment-dots"></i>Kotak Saran Masyarakat <span class="badge badge-green ml-2 text-[10px]">Di luar laporan</span></div>
+<div class="flex gap-2">
+<button class="btn btn-outline btn-xs" onclick="loadSaran()"><i class="fa-solid fa-rotate" id="saranRefIcon"></i></button>
+<button class="btn btn-red btn-xs" onclick="if(confirm('Hapus semua saran?')){localStorage.removeItem('lpj_saran');loadSaran();toast('Saran dihapus','info')}"><i class="fa-solid fa-trash"></i></button>
+</div>
+</div>
+<div id="saranList"><p class="text-secondary text-sm">Belum ada saran.</p></div>
+</div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SK='lpj_multi_v3',SRK='lpj_saran';
+let P=[],activePaper=-1,tempNotaImg=null,deleteTarget=-1;
+
+function gid(){return Date.now().toString(36)+Math.random().toString(36).substr(2,6)}
+function frp(n){if(!n&&n!==0)return'Rp 0';return'Rp '+Number(n||0).toLocaleString('id-ID')}
+function prp(s){return parseInt(String(s||'0').replace(/\D/g,''))||0}
+function esc(s){return String(s||'').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function toast(m,t='success'){const e=document.getElementById('toast');e.textContent=m;e.className='toast toast-'+t+' show';setTimeout(()=>e.classList.remove('show'),3000)}
+
+/* ==================== TIME PICKER BUILDER ==================== */
+function buildTimePicker(idJam, idMenit, valJam, valMenit) {
+  // Jam: 01 sampai 24
+  let jamOpts = '';
+  for (let h = 1; h <= 24; h++) {
+    const hh = String(h).padStart(2, '0');
+    jamOpts += `<option value="${hh}" ${hh === valJam ? 'selected' : ''}>${hh}</option>`;
+  }
+  // Menit: 00 sampai 59
+  let minOpts = '';
+  for (let m = 0; m <= 59; m++) {
+    const mm = String(m).padStart(2, '0');
+    minOpts += `<option value="${mm}" ${mm === valMenit ? 'selected' : ''}>${mm}</option>`;
+  }
+  return `<div class="time-picker">
+    <select class="tp-jam" id="${idJam}" onchange="autoSave()">${jamOpts}</select>
+    <span class="tp-sep">:</span>
+    <select class="tp-menit" id="${idMenit}" onchange="autoSave()">${minOpts}</select>
+    <span class="text-xs text-secondary ml-1">WIB</span>
+  </div>`;
+}
+
+function getTimeValue(idJam, idMenit) {
+  const j = document.getElementById(idJam)?.value || '00';
+  const m = document.getElementById(idMenit)?.value || '00';
+  return j + ':' + m;
+}
+
+function newPaper(n){return{id:gid(),noSurat:'',nama:n||'Kegiatan '+(P.length+1),hari:'',tgl:'',tempat:'',waktuMulaiJam:'01',waktuMulaiMenit:'00',waktuSelesaiJam:'01',waktuSelesaiMenit:'00',anggaran:[],peserta:[],lomba:[],juara:[],foto:[],video:[],sekolah:[],nota:[],rapatFoto:[]}}
+
+// ==================== SAVE/LOAD ====================
+function saveData(){try{localStorage.setItem(SK,JSON.stringify(P));const ic=document.getElementById('saveIcon');ic.classList.add('reload-spin');setTimeout(()=>ic.classList.remove('reload-spin'),800)}catch(e){}}
+function loadData(){try{const s=localStorage.getItem(SK);if(s){P=JSON.parse(s);return true}}catch(e){}return false}
+function autoSave(){collectActive();saveData();updateCount()}
+function updateCount(){const el=document.getElementById('paperCount');el.textContent=P.length+' Surat';el.className='badge '+(P.length>0?'badge-green':'badge-red')}
+
+// ==================== COLLECT ====================
+function collectActive(){
+  if(activePaper<0||!P[activePaper])return;
+  const p=P[activePaper],g=id=>document.getElementById(id);
+  p.noSurat=g('p_ns')?.value||'';p.nama=g('p_nm')?.value||'';
+  p.hari=g('p_hr')?.value||'';p.tgl=g('p_tg')?.value||'';p.tempat=g('p_tp')?.value||'';
+  p.waktuMulaiJam=g('p_wmj')?.value||'01';p.waktuMulaiMenit=g('p_wmm')?.value||'00';
+  p.waktuSelesaiJam=g('p_wsj')?.value||'01';p.waktuSelesaiMenit=g('p_wsm')?.value||'00';
+  p.anggaran=[];document.querySelectorAll('[data-a]').forEach(r=>{const i=r.dataset.a;p.anggaran.push({uraian:g('au'+i)?.value||'',satuan:g('as'+i)?.value||'',volume:g('av'+i)?.value||'0',hargaSatuan:g('ah'+i)?.value||'0'})});
+  p.peserta=[];document.querySelectorAll('[data-p]').forEach(r=>{const i=r.dataset.p;p.peserta.push({nama:g('pn'+i)?.value||'',sekolah:g('ps'+i)?.value||'',hadir:g('ph'+i)?.checked??true})});
+  p.lomba.forEach((l,li)=>{l.nama=g('ln'+li)?.value||l.nama;l.peserta=[];document.querySelectorAll('[data-lp="'+li+'"]').forEach(r=>{const pi=r.dataset.li;l.peserta.push({nama:g('lpn'+li+'_'+pi)?.value||'',sekolah:g('lps'+li+'_'+pi)?.value||''})})});
+  p.juara=[];document.querySelectorAll('[data-j]').forEach(r=>{const i=r.dataset.j;p.juara.push({mataLomba:g('jm'+i)?.value||'',j1:g('j1'+i)?.value||'',j2:g('j2'+i)?.value||'',j3:g('j3'+i)?.value||''})});
+  p.sekolah.forEach((s,si)=>{s.nama=g('sn'+si)?.value||s.nama;s.peserta=[];document.querySelectorAll('[data-sp="'+si+'"]').forEach(r=>{const pi=r.dataset.si;s.peserta.push({nama:g('spn'+si+'_'+pi)?.value||'',hadir:g('sph'+si+'_'+pi)?.checked??true})})});
+}
+
+// ==================== PAPER CRUD ====================
+function addPaper(){collectActive();saveData();P.push(newPaper());activePaper=P.length-1;renderAll();saveData();toast('Surat baru dibuat — Surat ke-'+P.length);window.scrollTo({top:0,behavior:'smooth'})}
+function requestDeletePaper(idx){const p=P[idx];if(!p)return;deleteTarget=idx;
+  document.getElementById('delName').textContent=p.nama||'Kegiatan Tanpa Nama';
+  document.getElementById('delInfo').textContent='No. Surat: '+(p.noSurat||'(belum diisi)')+' • Anggaran: '+p.anggaran.length+' item • Peserta: '+p.peserta.length+' orang';
+  document.getElementById('deleteModal').classList.add('show')}
+function closeDeleteModal(){document.getElementById('deleteModal').classList.remove('show');deleteTarget=-1}
+function confirmDelete(){if(deleteTarget<0)return;const name=P[deleteTarget]?.nama||'Surat';P.splice(deleteTarget,1);if(activePaper>=P.length)activePaper=P.length-1;if(activePaper<0)activePaper=-1;closeDeleteModal();renderAll();saveData();toast('"'+name+'" dihapus','info')}
+function switchPaper(idx){if(idx===activePaper)return;collectActive();saveData();activePaper=idx;renderSheet();updateTabs()}
+
+// ==================== RENDER ====================
+function renderAll(){renderTabs();renderSheet();updateCount()}
+
+function renderTabs(){
+  const tb=document.getElementById('tabBar');
+  if(!P.length){tb.innerHTML='<div class="text-secondary text-xs text-center py-2 w-full">Belum ada surat. Klik <b>+ Tambahkan Kegiatan Baru</b> untuk memulai.</div>';return}
+  let h='';P.forEach((p,i)=>{h+=`<div class="paper-tab ${i===activePaper?'active':''}" onclick="switchPaper(${i})" title="${esc(p.nama)}"><span class="tn">${i+1}</span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1">${esc(p.nama||'Tanpa Judul')}</span><span class="tc" onclick="event.stopPropagation();requestDeletePaper(${i})" title="Hapus surat"><i class="fa-solid fa-xmark"></i></span></div>`});
+  tb.innerHTML=h;
+}
+function updateTabs(){document.querySelectorAll('.paper-tab').forEach((t,i)=>{t.classList.toggle('active',i===activePaper);const n=t.querySelector('span:nth-child(2)');if(n&&P[i])n.textContent=P[i].nama||'Tanpa Judul'})}
+
+// ==================== RENDER SHEET ====================
+function renderSheet(){
+  const area=document.getElementById('sheetArea');
+  if(activePaper<0||!P[activePaper]){area.innerHTML=`<div class="text-center py-20 no-print"><div class="text-5xl mb-5 opacity-15">📄</div><h2 class="text-xl font-bold text-secondary mb-2">Tidak Ada Surat Aktif</h2></div>`;return}
+  const p=P[activePaper];
+  const wm=p.waktuMulaiJam+':'+p.waktuMulaiMenit;
+  const ws=p.waktuSelesaiJam+':'+p.waktuSelesaiMenit;
+  const hC=p.peserta.filter(x=>x.hadir).length,pT=p.peserta.length;
+  let tA=0;p.anggaran.forEach(r=>{tA+=prp(r.hargaSatuan)*(parseInt(r.volume)||0)});
+  let tN=0;p.nota.forEach(n=>{tN+=prp(n.jumlah)});
+
+  let h=`<div class="paper-sheet paper-enter" id="paperSheet">`;
+
+  // HEADER
+  h+=`<div class="paper-header"><div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <div class="flex-1 min-w-0">
+      <div class="text-[10px] text-secondary font-semibold uppercase tracking-widest mb-1">Laporan Pertanggungjawaban Kegiatan</div>
+      <input type="text" class="inp text-xl font-extrabold" id="p_nm" value="${esc(p.nama)}" placeholder="Nama Kegiatan..." oninput="P[${activePaper}].nama=this.value;updateTabs();autoSave()" style="background:transparent;border-color:transparent" onfocus="this.style.borderColor='#5E6AD2';this.style.background='#0A0A0A'" onblur="this.style.borderColor='transparent';this.style.background='transparent'">
+    </div>
+    <div class="flex-shrink-0">
+      <div class="text-[10px] text-secondary font-semibold uppercase tracking-wider mb-1">Nomor Surat Keluar</div>
+      <input type="text" class="inp font-mono text-xs" id="p_ns" value="${esc(p.noSurat)}" placeholder="001/OSIS/SMAN1/2025" oninput="autoSave()" style="max-width:260px">
+    </div></div></div>`;
+
+  // STATS
+  h+=`<div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-7">
+    <div class="sc"><div class="n">${frp(tA)}</div><div class="l">Anggaran</div></div>
+    <div class="sc"><div class="n">${frp(tN)}</div><div class="l">Pengeluaran</div></div>
+    <div class="sc"><div class="n">${frp(tA-tN)}</div><div class="l">Sisa</div></div>
+    <div class="sc"><div class="n">${pT}<span style="font-size:12px;-webkit-text-fill-color:#8A8F98"> (${hC} hadir)</span></div><div class="l">Peserta</div></div></div>`;
+
+  // 1. INFORMASI (dengan TIME PICKER CUSTOM)
+  h+=`<div class="section-block"><div class="st"><span class="sn">1</span><i class="fa-solid fa-circle-info"></i>Informasi Kegiatan</div>
+  <div class="grid md:grid-cols-3 gap-3">
+    <div><label class="text-[10px] text-secondary font-semibold uppercase tracking-wider mb-1 block">Hari</label>
+    <select class="inp" id="p_hr" onchange="autoSave()"><option value="">-- Pilih --</option>${['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'].map(d=>`<option ${p.hari===d?'selected':''}>${d}</option>`).join('')}</select></div>
+    <div><label class="text-[10px] text-secondary font-semibold uppercase tracking-wider mb-1 block">Tanggal</label>
+    <input type="date" class="inp" id="p_tg" value="${p.tgl}" onchange="autoSave()"></div>
+    <div><label class="text-[10px] text-secondary font-semibold uppercase tracking-wider mb-1 block">Tempat</label>
+    <input type="text" class="inp" id="p_tp" value="${esc(p.tempat)}" placeholder="Nama tempat..." oninput="autoSave()"></div>
+  </div>
+  <div class="grid md:grid-cols-2 gap-4 mt-3">
+    <div><label class="text-[10px] text-secondary font-semibold uppercase tracking-wider mb-1 block">Pukul Mulai</label>
+    ${buildTimePicker('p_wmj','p_wmm', p.waktuMulaiJam, p.waktuMulaiMenit)}</div>
+    <div><label class="text-[10px] text-secondary font-semibold uppercase tracking-wider mb-1 block">Pukul Selesai</label>
+    ${buildTimePicker('p_wsj','p_wsm', p.waktuSelesaiJam, p.waktuSelesaiMenit)}</div>
+  </div>
+  <div class="mt-3 p-3 bg-surface border border-border rounded-lg text-sm">
+    <span class="text-secondary">Waktu Pelaksanaan: </span>
+    <span class="font-bold text-accent" id="waktuPreviewText">Pukul ${wm} s.d. Pukul ${ws} WIB</span>
+  </div></div>`;
+
+  // 2. ANGGARAN
+  h+=`<div class="section-block"><div class="st"><span class="sn">2</span><i class="fa-solid fa-coins"></i>Bentuk-Bentuk Anggaran Kegiatan</div>
+  <div class="overflow-x-auto"><table><thead><tr><th style="width:32px">No</th><th>Uraian</th><th>Satuan</th><th>Volume</th><th>Harga Satuan (Rp)</th><th>Jumlah (Rp)</th><th style="width:36px"></th></tr></thead><tbody>`;
+  p.anggaran.forEach((r,i)=>{const j=prp(r.hargaSatuan)*(parseInt(r.volume)||0);
+    h+=`<tr data-a="${i}"><td class="text-secondary">${i+1}</td>
+    <td><input type="text" class="inp" style="min-width:160px" id="au${i}" value="${esc(r.uraian)}" placeholder="Uraian..." oninput="calcAR(${i})"></td>
+    <td><input type="text" class="inp" style="width:65px" id="as${i}" value="${esc(r.satuan)}" placeholder="Unit"></td>
+    <td><input type="number" class="inp text-right" style="width:65px" id="av${i}" value="${r.volume}" placeholder="0" oninput="calcAR(${i})"></td>
+    <td><input type="text" class="inp text-right" style="width:120px" id="ah${i}" value="${r.hargaSatuan}" placeholder="0" oninput="this.value=this.value.replace(/\\D/g,'');calcAR(${i})"></td>
+    <td class="text-right font-semibold text-accent" id="aj${i}">${frp(j)}</td>
+    <td><button class="btn btn-red btn-xs" onclick="delAR(${i})"><i class="fa-solid fa-xmark"></i></button></td></tr>`});
+  h+=`</tbody><tfoot><tr><td colspan="5" class="text-right font-bold text-accent text-xs">TOTAL ANGGARAN</td><td class="font-bold text-accent text-sm" id="angTot">${frp(tA)}</td><td></td></tr></tfoot></table></div>
+  <button class="btn btn-outline btn-sm mt-3" onclick="addAR()"><i class="fa-solid fa-plus"></i>Tambahkan</button>
+  <div class="mt-3 p-3 bg-surface border border-border rounded-lg"><div class="text-[10px] text-secondary font-semibold uppercase tracking-wider mb-1">Ringkasan Nota (Otomatis)</div><div id="notaSum" class="text-xs text-secondary">${p.nota.length?'':'Belum ada nota.'}</div></div></div>`;
+
+  // 3. PESERTA
+  h+=`<div class="section-block"><div class="st"><span class="sn">3</span><i class="fa-solid fa-users"></i>Peserta Didik & Absensi Kehadiran</div>
+  <div class="flex flex-wrap gap-3 mb-3 items-center">
+    <input type="text" class="inp" style="max-width:180px" placeholder="Cari..." oninput="filterP(this.value)">
+    <div class="text-xs text-secondary">Hadir: <span class="text-green font-bold">${hC}</span>/${pT} (<span class="text-accent font-bold">${pT?Math.round(hC/pT*100):0}%</span>)</div>
+  </div>
+  <div class="overflow-x-auto" style="max-height:360px;overflow-y:auto"><table><thead><tr><th style="width:32px">No</th><th>Nama</th><th>Sekolah</th><th>Kehadiran</th><th style="width:36px"></th></tr></thead><tbody>`;
+  p.peserta.forEach((r,i)=>{
+    h+=`<tr data-p="${i}"><td class="text-secondary">${i+1}</td>
+    <td><input type="text" class="inp" style="min-width:150px" id="pn${i}" value="${esc(r.nama)}" placeholder="Nama..."></td>
+    <td><input type="text" class="inp" style="min-width:120px" id="ps${i}" value="${esc(r.sekolah)}" placeholder="Sekolah..."></td>
+    <td><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" ${r.hadir?'checked':''} class="sr-only peer" id="ph${i}" onchange="autoSave();renderSheet()">
+    <div class="w-8 h-[18px] bg-border rounded-full peer peer-checked:bg-green after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-[14px]"></div>
+    <span class="ml-2 text-[11px] ${r.hadir?'text-green':'text-red'}">${r.hadir?'Hadir':'Tidak'}</span></label></td>
+    <td><button class="btn btn-red btn-xs" onclick="delPR(${i})"><i class="fa-solid fa-xmark"></i></button></td></tr>`});
+  h+=`</tbody></table></div>
+  <button class="btn btn-outline btn-sm mt-3" onclick="addPR()"><i class="fa-solid fa-plus"></i>Tambahkan Peserta</button></div>`;
+
+  // 4. MATA LOMBA
+  h+=`<div class="section-block"><div class="st"><span class="sn">4</span><i class="fa-solid fa-trophy"></i>Mata Lomba & Peserta</div>
+  <div class="flex flex-wrap gap-2 mb-4" id="lombaTabs">`;
+  p.lomba.forEach((l,i)=>{
+    h+=`<div class="flex items-center gap-1"><button class="tab-btn ${i===0?'active':''}" onclick="switchLT(this,${i})" data-lt="${i}">${esc(l.nama)}</button>
+    <button class="btn-ghost text-red text-xs" onclick="delLomba(${i})" title="Hapus"><i class="fa-solid fa-xmark"></i></button></div>`});
+  h+=`</div><div id="lombaPanels">`;
+  p.lomba.forEach((l,li)=>{
+    h+=`<div class="lomba-panel" data-lp2="${li}" style="${li!==0?'display:none':''}">
+    <input type="text" class="inp text-base font-bold mb-3" id="ln${li}" value="${esc(l.nama)}" placeholder="Nama mata lomba..." oninput="autoSave();updateLTN(${li},this.value)">
+    <div class="overflow-x-auto"><table><thead><tr><th style="width:32px">No</th><th>Nama Peserta</th><th>Sekolah</th><th style="width:36px"></th></tr></thead><tbody>`;
+    l.peserta.forEach((lp,lpi)=>{
+      h+=`<tr data-lp="${li}" data-li="${lpi}"><td class="text-secondary">${lpi+1}</td>
+      <td><input type="text" class="inp" style="min-width:150px" id="lpn${li}_${lpi}" value="${esc(lp.nama)}" placeholder="Nama..."></td>
+      <td><input type="text" class="inp" style="min-width:120px" id="lps${li}_${lpi}" value="${esc(lp.sekolah)}" placeholder="Sekolah..."></td>
+      <td><button class="btn btn-red btn-xs" onclick="delLP(${li},${lpi})"><i class="fa-solid fa-xmark"></i></button></td></tr>`});
+    h+=`</tbody></table></div>
+    <button class="btn btn-outline btn-sm mt-3" onclick="addLP(${li})"><i class="fa-solid fa-plus"></i>Tambahkan Peserta Lomba</button></div>`});
+  if(!p.lomba.length)h+=`<p class="text-secondary text-xs">Belum ada mata lomba.</p>`;
+  h+=`</div><button class="btn btn-accent btn-sm mt-3" onclick="addLomba()"><i class="fa-solid fa-plus"></i>Tambahkan Mata Lomba</button></div>`;
+
+  // 5. KEJUARAAN
+  h+=`<div class="section-block"><div class="st"><span class="sn">5</span><i class="fa-solid fa-medal"></i>Tabel Kejuaraan</div>
+  <div class="overflow-x-auto" style="max-height:360px;overflow-y:auto"><table><thead><tr><th style="width:32px">No</th><th>Mata Lomba</th><th>🥇 Juara 1</th><th>🥈 Juara 2</th><th>🥉 Juara 3</th><th style="width:36px"></th></tr></thead><tbody>`;
+  p.juara.forEach((r,i)=>{
+    h+=`<tr data-j="${i}"><td class="text-secondary">${i+1}</td>
+    <td><input type="text" class="inp" id="jm${i}" value="${esc(r.mataLomba)}" placeholder="Mata lomba..."></td>
+    <td><input type="text" class="inp" id="j1${i}" value="${esc(r.j1)}" placeholder="Juara 1..."></td>
+    <td><input type="text" class="inp" id="j2${i}" value="${esc(r.j2)}" placeholder="Juara 2..."></td>
+    <td><input type="text" class="inp" id="j3${i}" value="${esc(r.j3)}" placeholder="Juara 3..."></td>
+    <td><button class="btn btn-red btn-xs" onclick="delJR(${i})"><i class="fa-solid fa-xmark"></i></button></td></tr>`});
+  h+=`</tbody></table></div>
+  <button class="btn btn-outline btn-sm mt-3" onclick="addJR()"><i class="fa-solid fa-plus"></i>Tambahkan Baris</button></div>`;
+
+  // 6. FOTO
+  h+=`<div class="section-block"><div class="st"><span class="sn">6</span><i class="fa-solid fa-images"></i>Foto Dokumentasi Kegiatan</div>
+  <div class="foto-grid">`;
+  p.foto.forEach((f,i)=>{h+=`<div class="foto-item"><img src="${f.data}" alt="Foto"><button class="db" onclick="delFoto(${i})"><i class="fa-solid fa-xmark"></i></button></div>`});
+  h+=`</div><label class="btn btn-outline btn-sm mt-3 cursor-pointer"><i class="fa-solid fa-upload"></i>Upload Foto<input type="file" accept="image/*" multiple class="hidden" onchange="addFoto(event)"></label></div>`;
+
+  // 7. VIDEO
+  h+=`<div class="section-block"><div class="st"><span class="sn">7</span><i class="fa-solid fa-video"></i>Video Dokumentasi</div>
+  <div class="grid md:grid-cols-2 gap-3">`;
+  p.video.forEach((v,i)=>{h+=`<div class="relative"><div class="video-item"><video controls src="${v.data}"></video></div><button class="btn btn-red btn-xs absolute top-2 right-2" onclick="delVid(${i})"><i class="fa-solid fa-xmark"></i></button></div>`});
+  h+=`</div><label class="btn btn-outline btn-sm mt-3 cursor-pointer"><i class="fa-solid fa-upload"></i>Upload Video<input type="file" accept="video/*" multiple class="hidden" onchange="addVid(event)"></label></div>`;
+
+  // 8. ABSENSI SEKOLAH
+  h+=`<div class="section-block"><div class="st"><span class="sn">8</span><i class="fa-solid fa-school"></i>Absensi Per Sekolah</div>
+  <div class="flex flex-wrap gap-2 mb-3" id="sekTabs">`;
+  p.sekolah.forEach((s,i)=>{
+    h+=`<div class="flex items-center gap-1"><button class="tab-btn ${i===0?'active':''}" onclick="switchST(this,${i})" data-st2="${i}">${esc(s.nama)}</button>
+    <button class="btn-ghost text-red text-xs" onclick="delSek(${i})" title="Hapus"><i class="fa-solid fa-xmark"></i></button></div>`});
+  h+=`</div><div id="sekPanels">`;
+  p.sekolah.forEach((s,si)=>{
+    const sh=s.peserta.filter(x=>x.hadir).length;
+    h+=`<div class="sek-panel" data-sp2="${si}" style="${si!==0?'display:none':''}">
+    <input type="text" class="inp text-base font-bold mb-2" id="sn${si}" value="${esc(s.nama)}" placeholder="Nama sekolah..." oninput="autoSave();updateSTN(${si},this.value)">
+    <div class="text-xs text-secondary mb-3">Kehadiran: <span class="text-green font-bold">${sh}</span>/${s.peserta.length}</div>
+    <div class="overflow-x-auto" style="max-height:280px;overflow-y:auto"><table><thead><tr><th style="width:32px">No</th><th>Nama</th><th>Status</th><th style="width:36px"></th></tr></thead><tbody>`;
+    s.peserta.forEach((sp,spi)=>{
+      h+=`<tr data-sp="${si}" data-si="${spi}"><td class="text-secondary">${spi+1}</td>
+      <td><input type="text" class="inp" style="min-width:150px" id="spn${si}_${spi}" value="${esc(sp.nama)}" placeholder="Nama siswa..."></td>
+      <td><label class="relative inline-flex items-center cursor-pointer"><input type="checkbox" ${sp.hadir?'checked':''} class="sr-only peer" id="sph${si}_${spi}" onchange="autoSave();renderSheet()">
+      <div class="w-8 h-[18px] bg-border rounded-full peer peer-checked:bg-green after:content-[''] after:absolute after:top-[1px] after:left-[1px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-[14px]"></div>
+      <span class="ml-2 text-[11px] ${sp.hadir?'text-green':'text-red'}">${sp.hadir?'Hadir':'Tidak'}</span></label></td>
+      <td><button class="btn btn-red btn-xs" onclick="delSP(${si},${spi})"><i class="fa-solid fa-xmark"></i></button></td></tr>`});
+    h+=`</tbody></table></div>
+    <button class="btn btn-outline btn-sm mt-3" onclick="addSP(${si})"><i class="fa-solid fa-plus"></i>Tambahkan Siswa</button></div>`});
+  if(!p.sekolah.length)h+=`<p class="text-secondary text-xs">Belum ada data sekolah.</p>`;
+  h+=`</div><button class="btn btn-accent btn-sm mt-3" onclick="addSek()"><i class="fa-solid fa-plus"></i>Tambahkan Sekolah</button></div>`;
+
+  // 9. NOTA
+  h+=`<div class="section-block"><div class="st"><span class="sn">9</span><i class="fa-solid fa-receipt"></i>Kumpulan Nota Kegiatan</div>
+  <div class="overflow-x-auto"><table><thead><tr><th style="width:32px">No</th><th>Uraian</th><th>Foto</th><th>Jumlah (Rp)</th><th style="width:36px"></th></tr></thead><tbody>`;
+  p.nota.forEach((n,i)=>{
+    h+=`<tr><td class="text-secondary">${i+1}</td><td>${esc(n.uraian)}</td>
+    <td>${n.foto?`<img src="${n.foto}" class="h-9 rounded cursor-pointer" onclick="window.open('${n.foto}','_blank')">`:'<span class="text-secondary text-[10px]">-</span>'}</td>
+    <td class="text-right font-semibold text-green">${frp(n.jumlah)}</td>
+    <td><button class="btn btn-red btn-xs" onclick="delNota(${i})"><i class="fa-solid fa-xmark"></i></button></td></tr>`});
+  h+=`</tbody><tfoot><tr><td colspan="3" class="text-right font-bold text-green text-xs">TOTAL NOTA</td><td class="font-bold text-green text-sm">${frp(tN)}</td><td></td></tr></tfoot></table></div>
+  <button class="btn btn-outline btn-sm mt-3" onclick="openNotaModal()"><i class="fa-solid fa-plus"></i>Tambahkan Nota</button></div>`;
+
+  // 10. FOTO RAPAT
+  h+=`<div class="section-block"><div class="st"><span class="sn">10</span><i class="fa-solid fa-handshake"></i>Foto Dokumentasi Hasil Rapat</div>
+  <div class="foto-grid">`;
+  p.rapatFoto.forEach((f,i)=>{h+=`<div class="foto-item"><img src="${f.data}" alt="Rapat"><button class="db" onclick="delRF(${i})"><i class="fa-solid fa-xmark"></i></button></div>`});
+  h+=`</div><label class="btn btn-outline btn-sm mt-3 cursor-pointer"><i class="fa-solid fa-upload"></i>Upload Foto Rapat<input type="file" accept="image/*" multiple class="hidden" onchange="addRF(event)"></label></div>`;
+
+  h+=`</div>`;
+  area.innerHTML=h;
+  renderNotaSum();
+
+  // Update waktu preview secara real-time
+  const wmjEl=document.getElementById('p_wmj'),wmmEl=document.getElementById('p_wmm');
+  const wsjEl=document.getElementById('p_wsj'),wsmEl=document.getElementById('p_wsm');
+  const prevEl=document.getElementById('waktuPreviewText');
+  if(wmjEl&&prevEl){
+    const updatePreview=()=>{prevEl.textContent='Pukul '+wmjEl.value+':'+wmmEl.value+' s.d. Pukul '+wsjEl.value+':'+wsmEl.value+' WIB'};
+    [wmjEl,wmmEl,wsjEl,wsmEl].forEach(el=>{if(el)el.addEventListener('change',updatePreview)});
+  }
+}
+
+// ==================== ANGGARAN ====================
+function calcAR(i){const v=parseInt(document.getElementById('av'+i)?.value)||0;const hs=prp(document.getElementById('ah'+i)?.value);document.getElementById('aj'+i).textContent=frp(v*hs);let t=0;document.querySelectorAll('[id^="aj"]').forEach(e=>{t+=prp(e.textContent)});const te=document.getElementById('angTot');if(te)te.textContent=frp(t);autoSave()}
+function addAR(){collectActive();P[activePaper].anggaran.push({uraian:'',satuan:'',volume:'0',hargaSatuan:'0'});renderSheet();autoSave()}
+function delAR(i){collectActive();P[activePaper].anggaran.splice(i,1);renderSheet();autoSave()}
+
+// ==================== PESERTA ====================
+function addPR(){collectActive();P[activePaper].peserta.push({nama:'',sekolah:'',hadir:true});renderSheet();autoSave()}
+function delPR(i){collectActive();P[activePaper].peserta.splice(i,1);renderSheet();autoSave()}
+function filterP(q){q=q.toLowerCase();document.querySelectorAll('[data-p]').forEach(r=>{const p=P[activePaper].peserta[r.dataset.p];r.style.display=(p.nama.toLowerCase().includes(q)||p.sekolah.toLowerCase().includes(q))?'':'none'})}
+
+// ==================== LOMBA ====================
+function addLomba(){collectActive();P[activePaper].lomba.push({id:gid(),nama:'Mata Lomba '+(P[activePaper].lomba.length+1),peserta:[]});renderSheet();autoSave()}
+function delLomba(i){collectActive();P[activePaper].lomba.splice(i,1);renderSheet();autoSave()}
+function addLP(li){collectActive();P[activePaper].lomba[li].peserta.push({id:gid(),nama:'',sekolah:''});renderSheet();autoSave()}
+function delLP(li,pi){collectActive();P[activePaper].lomba[li].peserta.splice(pi,1);renderSheet();autoSave()}
+function switchLT(btn,li){document.querySelectorAll('[data-lt]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('[data-lp2]').forEach(p=>p.style.display='none');document.querySelector(`[data-lp2="${li}"]`).style.display=''}
+function updateLTN(li,v){const b=document.querySelector(`[data-lt="${li}"]`);if(b)b.textContent=v}
+
+// ==================== JUARA ====================
+function addJR(){collectActive();P[activePaper].juara.push({mataLomba:'',j1:'',j2:'',j3:''});renderSheet();autoSave()}
+function delJR(i){collectActive();P[activePaper].juara.splice(i,1);renderSheet();autoSave()}
+
+// ==================== FOTO ====================
+function addFoto(e){collectActive();Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{P[activePaper].foto.push({id:gid(),data:ev.target.result});renderSheet();autoSave()};r.readAsDataURL(f)});e.target.value=''}
+function delFoto(i){collectActive();P[activePaper].foto.splice(i,1);renderSheet();autoSave()}
+
+// ==================== VIDEO ====================
+function addVid(e){collectActive();Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{P[activePaper].video.push({id:gid(),data:ev.target.result,name:f.name});renderSheet();autoSave()};r.readAsDataURL(f)});e.target.value=''}
+function delVid(i){collectActive();P[activePaper].video.splice(i,1);renderSheet();autoSave()}
+
+// ==================== SEKOLAH ====================
+function addSek(){collectActive();P[activePaper].sekolah.push({id:gid(),nama:'Sekolah '+(P[activePaper].sekolah.length+1),peserta:[]});renderSheet();autoSave()}
+function delSek(i){collectActive();P[activePaper].sekolah.splice(i,1);renderSheet();autoSave()}
+function addSP(si){collectActive();P[activePaper].sekolah[si].peserta.push({id:gid(),nama:'',hadir:true});renderSheet();autoSave()}
+function delSP(si,pi){collectActive();P[activePaper].sekolah[si].peserta.splice(pi,1);renderSheet();autoSave()}
+function switchST(btn,si){document.querySelectorAll('[data-st2]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('[data-sp2]').forEach(p=>p.style.display='none');document.querySelector(`[data-sp2="${si}"]`).style.display=''}
+function updateSTN(si,v){const b=document.querySelector(`[data-st2="${si}"]`);if(b)b.textContent=v}
+
+// ==================== NOTA ====================
+function openNotaModal(){document.getElementById('notaModal').classList.add('show');document.getElementById('notaUraian').value='';document.getElementById('notaJumlah').value='';document.getElementById('notaFile').value='';document.getElementById('notaPrev').style.display='none';tempNotaImg=null}
+function closeNotaModal(){document.getElementById('notaModal').classList.remove('show')}
+function previewNota(inp){if(inp.files[0]){const r=new FileReader();r.onload=e=>{tempNotaImg=e.target.result;document.getElementById('notaPrevImg').src=e.target.result;document.getElementById('notaPrev').style.display='block'};r.readAsDataURL(inp.files[0])}}
+function saveNota(){const u=document.getElementById('notaUraian').value,j=document.getElementById('notaJumlah').value;if(!u){toast('Masukkan uraian','error');return}
+  collectActive();const amt=prp(j);P[activePaper].nota.push({id:gid(),uraian:u,jumlah:amt,foto:tempNotaImg});
+  P[activePaper].anggaran.push({uraian:'[Nota] '+u,satuan:'-',volume:'1',hargaSatuan:String(amt)});
+  closeNotaModal();renderSheet();autoSave();toast('Nota ditambahkan & masuk anggaran')}
+function delNota(i){collectActive();P[activePaper].nota.splice(i,1);renderSheet();autoSave()}
+function renderNotaSum(){const p=P[activePaper];if(!p)return;const el=document.getElementById('notaSum');if(!el)return;
+  if(!p.nota.length){el.textContent='Belum ada nota.';return}
+  let t=0,h='<div class="space-y-1">';p.nota.forEach((n,i)=>{t+=prp(n.jumlah);h+=`<div class="flex justify-between text-xs"><span>${i+1}. ${esc(n.uraian)}</span><span class="text-green font-semibold">${frp(n.jumlah)}</span></div>`});
+  h+=`<div class="flex justify-between border-t border-border pt-1 mt-1 font-bold text-green text-xs"><span>Total</span><span>${frp(t)}</span></div></div>`;el.innerHTML=h}
+
+// ==================== RAPAT FOTO ====================
+function addRF(e){collectActive();Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{P[activePaper].rapatFoto.push({id:gid(),data:ev.target.result});renderSheet();autoSave()};r.readAsDataURL(f)});e.target.value=''}
+function delRF(i){collectActive();P[activePaper].rapatFoto.splice(i,1);renderSheet();autoSave()}
+
+// ==================== EXPORT ====================
+function toggleExport(){document.getElementById('exportDD').classList.toggle('show')}
+document.addEventListener('click',e=>{if(!e.target.closest('.export-menu'))document.getElementById('exportDD').classList.remove('show')});
+
+function getWaktuStr(p){return 'Pukul '+(p.waktuMulaiJam||'01')+':'+(p.waktuMulaiMenit||'00')+' s.d. Pukul '+(p.waktuSelesaiJam||'01')+':'+(p.waktuSelesaiMenit||'00')+' WIB'}
+
+function exportCurrentPDF(){
+  collectActive();saveData();const el=document.getElementById('paperSheet');if(!el){toast('Tidak ada surat','error');return}
+  toast('Membuat PDF...','info');
+  el.querySelectorAll('.btn,.tab-btn').forEach(b=>b.style.visibility='hidden');
+  html2pdf().set({margin:[8,8,8,8],filename:`LPJ_${P[activePaper]?.nama||'Surat'}.pdf`,image:{type:'jpeg',quality:.9},html2canvas:{scale:2,useCORS:true,backgroundColor:'#050505'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['avoid-all','css','legacy']}}).from(el).save().then(()=>{el.querySelectorAll('.btn,.tab-btn').forEach(b=>b.style.visibility='');toast('PDF berhasil')}).catch(()=>{el.querySelectorAll('.btn,.tab-btn').forEach(b=>b.style.visibility='');toast('Gagal','error')})}
+
+function exportAllPDF(){
+  collectActive();saveData();if(!P.length){toast('Tidak ada surat','error');return}
+  toast('Membuat PDF semua surat...','info');let html='';const prev=activePaper;
+  P.forEach((p,pi)=>{activePaper=pi;renderSheet();const el=document.getElementById('paperSheet');el.querySelectorAll('.btn,.tab-btn').forEach(b=>b.style.visibility='hidden');html+=el.outerHTML});
+  activePaper=prev;renderSheet();const w=document.createElement('div');w.innerHTML=html;
+  html2pdf().set({margin:[8,8,8,8],filename:'LPJ_Semua_Surat.pdf',image:{type:'jpeg',quality:.9},html2canvas:{scale:2,useCORS:true,backgroundColor:'#050505'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['avoid-all','css','legacy']}}).from(w).save().then(()=>toast('PDF semua surat berhasil')).catch(()=>toast('Gagal','error'))}
+
+function exportCurrentDOC(){
+  collectActive();saveData();const p=P[activePaper];if(!p){toast('Tidak ada surat','error');return}
+  const ws=getWaktuStr(p);
+  let h=`<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>LPJ</title>
+  <style>body{font-family:Calibri,sans-serif;font-size:11pt;color:#000}h1{font-size:14pt;text-align:center}h2{font-size:12pt;margin-top:14pt;border-bottom:2px solid #333;padding-bottom:3pt}table{border-collapse:collapse;width:100%;margin:5pt 0}td,th{border:1px solid #000;padding:3pt 5pt;font-size:9pt}th{background:#e0e0e0}.r{text-align:right}.c{text-align:center}.t{font-weight:bold;background:#e8e8e8}</style></head><body>
+  <h1>LAPORAN PERTANGGUNGJAWABAN</h1><p class='c'>No. Surat: ${esc(p.noSurat)||'-'}</p>
+  <h2>1. Informasi</h2><table><tr><td style='width:130pt'>Nama Kegiatan</td><td>: ${esc(p.nama)||'-'}</td></tr><tr><td>Hari/Tanggal</td><td>: ${esc(p.hari)||'-'}, ${p.tgl||'-'}</td></tr><tr><td>Waktu</td><td>: ${ws}</td></tr><tr><td>Tempat</td><td>: ${esc(p.tempat)||'-'}</td></tr></table>`;
+  let tA=0;h+=`<h2>2. Anggaran</h2><table><tr><th>No</th><th>Uraian</th><th>Satuan</th><th>Vol</th><th>Harga Satuan</th><th class='r'>Jumlah</th></tr>`;
+  p.anggaran.forEach((r,i)=>{const j=prp(r.hargaSatuan)*(parseInt(r.volume)||0);tA+=j;h+=`<tr><td class='c'>${i+1}</td><td>${esc(r.uraian)}</td><td class='c'>${esc(r.satuan)}</td><td class='c'>${r.volume}</td><td class='r'>${frp(r.hargaSatuan)}</td><td class='r'>${frp(j)}</td></tr>`});
+  h+=`<tr class='t'><td colspan='5' class='r'>TOTAL</td><td class='r'>${frp(tA)}</td></tr></table>`;
+  const hC=p.peserta.filter(x=>x.hadir).length;h+=`<h2>3. Peserta</h2><table><tr><th>No</th><th>Nama</th><th>Sekolah</th><th>Status</th></tr>`;
+  p.peserta.forEach((ps,i)=>{h+=`<tr><td class='c'>${i+1}</td><td>${esc(ps.nama)}</td><td>${esc(ps.sekolah)}</td><td class='c'>${ps.hadir?'Hadir':'Tidak'}</td></tr>`});
+  h+=`<tr class='t'><td colspan='3' class='r'>Kehadiran</td><td class='c'>${hC}/${p.peserta.length}</td></tr></table>`;
+  h+=`<h2>4. Peserta Lomba</h2>`;p.lomba.forEach(l=>{h+=`<p><b>${esc(l.nama)}</b></p><table><tr><th>No</th><th>Nama</th><th>Sekolah</th></tr>`;l.peserta.forEach((lp,i)=>{h+=`<tr><td class='c'>${i+1}</td><td>${esc(lp.nama)}</td><td>${esc(lp.sekolah)}</td></tr>`});h+=`</table>`});
+  h+=`<h2>5. Kejuaraan</h2><table><tr><th>No</th><th>Mata Lomba</th><th>Juara 1</th><th>Juara 2</th><th>Juara 3</th></tr>`;
+  p.juara.forEach((j,i)=>{h+=`<tr><td class='c'>${i+1}</td><td>${esc(j.mataLomba)}</td><td>${esc(j.j1)}</td><td>${esc(j.j2)}</td><td>${esc(j.j3)}</td></tr>`});h+=`</table>`;
+  h+=`<h2>6. Absensi Per Sekolah</h2>`;p.sekolah.forEach(s=>{const sh=s.peserta.filter(x=>x.hadir).length;h+=`<p><b>${esc(s.nama)}</b> (${sh}/${s.peserta.length})</p><table><tr><th>No</th><th>Nama</th><th>Status</th></tr>`;s.peserta.forEach((sp,i)=>{h+=`<tr><td class='c'>${i+1}</td><td>${esc(sp.nama)}</td><td>${sp.hadir?'Hadir':'Tidak'}</td></tr>`});h+=`</table>`});
+  let tN=0;h+=`<h2>7. Nota</h2><table><tr><th>No</th><th>Uraian</th><th class='r'>Jumlah</th></tr>`;
+  p.nota.forEach((n,i)=>{tN+=prp(n.jumlah);h+=`<tr><td class='c'>${i+1}</td><td>${esc(n.uraian)}</td><td class='r'>${frp(n.jumlah)}</td></tr>`});
+  h+=`<tr class='t'><td colspan='2' class='r'>TOTAL</td><td class='r'>${frp(tN)}</td></tr></table><p><b>Sisa: ${frp(tA-tN)}</b></p><br><p class='c' style='font-size:8pt;color:#999'>LPJ Digital</p></body></html>`;
+  const blob=new Blob(['\ufeff'+h],{type:'application/msword'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`LPJ_${p.nama||'Surat'}.doc`;a.click();toast('DOC berhasil')}
+
+function exportCurrentXLSX(){
+  collectActive();saveData();const p=P[activePaper];if(!p){toast('Tidak ada surat','error');return}
+  const ws=getWaktuStr(p),wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['LPJ'],['No Surat',p.noSurat],['Nama',p.nama],['Hari',p.hari],['Tanggal',p.tgl],['Waktu',ws],['Tempat',p.tempat]]),'Info');
+  const ad=[['No','Uraian','Satuan','Volume','Harga Satuan','Jumlah']];let tA=0;p.anggaran.forEach((r,i)=>{const j=prp(r.hargaSatuan)*(parseInt(r.volume)||0);tA+=j;ad.push([i+1,r.uraian,r.satuan,parseInt(r.volume)||0,prp(r.hargaSatuan),j])});
+  ad.push(['','','','','TOTAL',tA]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ad),'Anggaran');
+  const pd=[['No','Nama','Sekolah','Status']];p.peserta.forEach((ps,i)=>{pd.push([i+1,ps.nama,ps.sekolah,ps.hadir?'Hadir':'Tidak'])});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(pd),'Peserta');
+  const ld=[['Mata Lomba','No','Nama','Sekolah']];p.lomba.forEach(l=>{l.peserta.forEach((lp,i)=>{ld.push([l.nama,i+1,lp.nama,lp.sekolah])})});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(ld),'Mata Lomba');
+  const jd=[['No','Mata Lomba','Juara 1','Juara 2','Juara 3']];p.juara.forEach((j,i)=>{jd.push([i+1,j.mataLomba,j.j1,j.j2,j.j3])});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(jd),'Kejuaraan');
+  const sd=[['Sekolah','No','Nama','Status']];p.sekolah.forEach(s=>{s.peserta.forEach((sp,i)=>{sd.push([s.nama,i+1,sp.nama,sp.hadir?'Hadir':'Tidak'])})});
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(sd),'Absensi Sekolah');
+  const nd=[['No','Uraian','Jumlah']];let tN=0;p.nota.forEach((n,i)=>{tN+=prp(n.jumlah);nd.push([i+1,n.uraian,prp(n.jumlah)])});
+  nd.push(['','TOTAL',tN],['','SISA',tA-tN]);XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(nd),'Nota');
+  XLSX.writeFile(wb,`LPJ_${p.nama||'Surat'}.xlsx`);toast('Excel berhasil')
+}
+
+// ==================== SARAN ====================
+function loadSaran(){const ic=document.getElementById('saranRefIcon');if(ic){ic.classList.add('reload-spin');setTimeout(()=>ic.classList.remove('reload-spin'),800)}
+  let list=[];try{list=JSON.parse(localStorage.getItem(SRK)||'[]')}catch(e){}
+  const c=document.getElementById('saranList');if(!list.length){c.innerHTML='<p class="text-secondary text-sm">Belum ada saran.</p>';return}
+  c.innerHTML='';list.slice().reverse().forEach(s=>{c.innerHTML+=`<div class="saran-item"><div class="time"><i class="fa-regular fa-clock"></i> ${s.waktu||'-'}</div><div class="msg">${esc(s.pesan)}</div>${s.nama?`<div class="text-[11px] text-secondary mt-1">Dari: ${esc(s.nama)}</div>`:''}</div>`})}
+function openSaranModal(){const url=window.location.href.split('?')[0]+'?mode=saran';document.getElementById('saranLinkInp').value=url;const qb=document.getElementById('qrBox');qb.innerHTML='';
+  if(typeof QRCode!=='undefined'){try{new QRCode(qb,{text:url,width:120,height:120,colorDark:'#F7F8F8',colorLight:'#121212',correctLevel:QRCode.CorrectLevel.M})}catch(e){qb.innerHTML=`<a href="${url}" target="_blank" class="text-accent text-xs underline break-all">${url}</a>`}}
+  else{qb.innerHTML=`<a href="${url}" target="_blank" class="text-accent text-xs underline break-all">${url}</a>`}
+  document.getElementById('saranModal').classList.add('show')}
+function copySaranLink(){const inp=document.getElementById('saranLinkInp');inp.select();navigator.clipboard.writeText(inp.value).then(()=>toast('Link disalin','info')).catch(()=>toast('Gagal','error'))}
+function checkSaranMode(){if(new URLSearchParams(window.location.search).get('mode')==='saran'){showSaranPage();return true}return false}
+function showSaranPage(){document.body.innerHTML=`<div style="min-height:100vh;background:#050505;display:flex;align-items:center;justify-content:center;padding:20px"><div style="background:#0A0A0A;border:1px solid #222;border-radius:16px;padding:32px;max-width:500px;width:100%;text-align:center"><div style="font-size:48px;margin-bottom:16px">💬</div><h1 style="font-size:24px;font-weight:800;margin-bottom:8px;font-family:Inter,sans-serif;color:#F7F8F8">Kotak Saran</h1><p style="font-size:14px;color:#8A8F98;margin-bottom:24px;font-family:Inter,sans-serif">Berikan saran untuk kegiatan ini</p><div style="text-align:left;margin-bottom:16px"><label style="font-size:12px;color:#8A8F98;font-weight:600;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;font-family:Inter,sans-serif">Nama (Opsional)</label><input type="text" id="sN" style="width:100%;background:#050505;border:1px solid #222;color:#F7F8F8;padding:10px 14px;border-radius:8px;font-family:Inter,sans-serif;font-size:14px;outline:none" placeholder="Nama Anda..."></div><div style="text-align:left;margin-bottom:24px"><label style="font-size:12px;color:#8A8F98;font-weight:600;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px;font-family:Inter,sans-serif">Saran</label><textarea id="sP" rows="4" style="width:100%;background:#050505;border:1px solid #222;color:#F7F8F8;padding:10px 14px;border-radius:8px;font-family:Inter,sans-serif;font-size:14px;outline:none;resize:vertical" placeholder="Tulis saran..."></textarea></div><button onclick="kirimSaran()" style="width:100%;padding:12px;background:#5E6AD2;color:#fff;border:none;border-radius:8px;font-family:Inter,sans-serif;font-size:15px;font-weight:600;cursor:pointer">Kirim Saran</button><div id="sS" style="margin-top:16px;font-size:14px;font-family:Inter,sans-serif"></div></div></div>`}
+function kirimSaran(){const ps=document.getElementById('sP').value.trim();if(!ps){document.getElementById('sS').innerHTML='<span style="color:#D45454">Saran tidak boleh kosong</span>';return}
+  let list=[];try{list=JSON.parse(localStorage.getItem(SRK)||'[]')}catch(e){}
+  const now=new Date();list.push({id:gid(),nama:document.getElementById('sN').value.trim(),pesan:ps,waktu:now.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})+' '+now.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})});
+  localStorage.setItem(SRK,JSON.stringify(list));document.getElementById('sS').innerHTML='<span style="color:#4DAF73">✓ Saran berhasil dikirim. Terima kasih!</span>';document.getElementById('sP').value='';document.getElementById('sN').value=''}
+
+// ==================== INIT ====================
+function init(){if(checkSaranMode())return;loadData();if(P.length>0)activePaper=0;renderAll();loadSaran();setInterval(autoSave,30000)}
+document.addEventListener('DOMContentLoaded',init);
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+</body>
+</html>
